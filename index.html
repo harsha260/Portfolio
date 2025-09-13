@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>John Doe // Terminal Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fira Code', monospace;
+            background-color: #1a1b26;
+            color: #a9b1d6;
+        }
+        /* Custom scrollbar for a more thematic feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #24283b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #414868;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #565f89;
+        }
+        
+        #input {
+            background-color: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            color: #a9b1d6;
+        }
+
+        .prompt-color { color: #bb9af7; }
+        .user-color { color: #7aa2f7; }
+        .command-color { color: #c0caf5; }
+        .output-color { color: #a9b1d6; }
+        .link-color { color: #7dcfff; text-decoration: underline; }
+        .success-color { color: #9ece6a; }
+        .error-color { color: #f7768e; }
+        .warning-color { color: #e0af68; }
+
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="terminal" class="w-full h-[95vh] bg-[#24283b] rounded-lg shadow-2xl p-4 overflow-y-auto" onclick="document.getElementById('input').focus();">
+        <div id="output"></div>
+        <div class="flex items-center">
+            <span class="user-color">Harsha@portfolio</span><span class="output-color">:</span><span class="prompt-color">~</span><span class="output-color">$ </span>
+            <input type="text" id="input" class="flex-grow pl-2" autofocus autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('input');
+        const output = document.getElementById('output');
+        const terminal = document.getElementById('terminal');
+        let commandHistory = [];
+        let historyIndex = -1;
+
+        // --- Personal Information: EDIT THIS SECTION ---
+        const personalInfo = {
+            name: "Gnana Sri Harsha Sathuluri",
+            title: "UG Student",
+            bio: "I'm a full-time tech lover, Who is obsessed with new/latest tech. I'm also a big fan of terminal.",
+            skills: [
+                { skill: 'Machine Learning', level: 'Intermediate' },
+                { skill: 'Python', level: 'Intermediate' },
+                { skill: 'Java && C', level: 'Beginner' },
+                { skill: 'HTML5 & CSS3', level: 'Intermediate' },
+            ],
+            projects: [
+                { name: 'Dashboard', description: 'A personal, terminal-based dashboard built with the Python Textual framework. This application integrates your calendar, tasks, service statuses, and common command-line tools into a single, efficient, and navigable interface. ', url: 'https://github.com/harsha260/Dashboard' },
+                { name: 'HackSim', description: 'A web-based, real-time multiplayer hacking simulation game designed to teach the basics of cybersecurity through a fun, interactive experience.', url: 'https://github.com/harsha260/HackSim' },
+                { name: 'Chat Together', description: 'A Simple web application to connect with local friends', url: 'https://github.com/harsha260/Chat' },
+            ],
+            contact: {
+                email: 's.gnanasriharsha@gmail.com',
+                linkedin: 'https://www.linkedin.com/in/gnana-sri-harsha-sathuluri-732869350',
+                github: 'https://github.com/harsha260',
+            }
+        };
+        // --- End of Personal Information ---
+
+        const commands = {
+            help: `
+                <span class="command-color">Available commands:</span><br>
+                <span class="success-color">whoami</span>      - About Me<br>
+                <span class="success-color">skills</span>      - List my technical skills<br>
+                <span class="success-color">projects</span>    - View my recent projects<br>
+                <span class="success-color">contact</span>     - Display contact information<br>
+                <span class="success-color">banner</span>      - Display the welcome banner again<br>
+                <span class="success-color">date</span>        - Show the current date<br>
+                <span class="success-color">clear</span>       - Clear the terminal screen<br>
+                <span class="warning-color">sudo</span>        - Try it!
+            `,
+            whoami: `
+                <span class="user-color font-bold">${personalInfo.name} // ${personalInfo.title}</span><br>
+                <span class="output-color">${personalInfo.bio}</span>
+            `,
+            skills: () => {
+                let skillsOutput = '<span class="command-color">My Technical Skills:</span><br><br>';
+                skillsOutput += '<table>';
+                personalInfo.skills.forEach(s => {
+                    skillsOutput += `<tr><td class="pr-4 success-color">${s.skill}</td><td class="output-color">${s.level}</td></tr>`;
+                });
+                skillsOutput += '</table>';
+                return skillsOutput;
+            },
+            projects: () => {
+                let projectsOutput = '<span class="command-color">My Projects:</span><br>';
+                personalInfo.projects.forEach(p => {
+                    projectsOutput += `<br><span class="success-color font-bold">${p.name}</span><br>${p.description}<br><a href="${p.url}" target="_blank" class="link-color">${p.url}</a><br>`;
+                });
+                return projectsOutput;
+            },
+            contact: `
+                <span class="command-color">Contact Me:</span><br>
+                <span class="success-color">Email</span>    - <a href="mailto:${personalInfo.contact.email}" class="link-color">${personalInfo.contact.email}</a><br>
+                <span class="success-color">LinkedIn</span> - <a href="${personalInfo.contact.linkedin}" target="_blank" class="link-color">${personalInfo.contact.linkedin}</a><br>
+                <span class="success-color">GitHub</span>   - <a href="${personalInfo.contact.github}" target="_blank" class="link-color">${personalInfo.contact.github}</a>
+            `,
+            banner: () => {
+                return `
+<pre class="success-color">
+ ▄█     █▄     ▄████████  ▄█        ▄████████  ▄██████▄    ▄▄▄▄███▄▄▄▄      ▄████████
+███     ███   ███    ███ ███       ███    ███ ███    ███ ▄██▀▀▀███▀▀▀██▄   ███    ███
+███     ███   ███    █▀  ███       ███    █▀  ███    ███ ███   ███   ███   ███    █▀ 
+███     ███  ▄███▄▄▄     ███       ███        ███    ███ ███   ███   ███  ▄███▄▄▄    
+███     ███ ▀▀███▀▀▀     ███       ███        ███    ███ ███   ███   ███ ▀▀███▀▀▀    
+███     ███   ███    █▄  ███       ███    █▄  ███    ███ ███   ███   ███   ███    █▄ 
+███ ▄█▄ ███   ███    ███ ███▌    ▄ ███    ███ ███    ███ ███   ███   ███   ███    ███
+ ▀███▀███▀    ██████████ █████▄▄██ ████████▀   ▀██████▀   ▀█   ███   █▀    ██████████
+
+</pre>
+<span class="output-color">to my WORLD</span><br>
+<span class="output-color">Type '<span class="command-color">help</span>' to see a list of available commands.</span>
+            `;
+            },
+            date: () => new Date().toString(),
+            clear: () => {
+                output.innerHTML = '';
+                return '';
+            },
+            sudo: `<span class="error-color">Access Denied. Nice try, though!</span>`,
+        };
+
+        const handleCommand = (command) => {
+            appendOutput(`<div class="flex"><span class="user-color">Harsha@portfolio</span><span class="output-color">:</span><span class="prompt-color">~</span><span class="output-color">$ </span><span class="command-color">${command}</span></div>`);
+            
+            if (command in commands) {
+                const result = commands[command];
+                if (typeof result === 'function') {
+                    appendOutput(result());
+                } else {
+                    appendOutput(result);
+                }
+            } else if (command.trim() === '') {
+                 // Do nothing for empty command
+            }
+            else {
+                appendOutput(`<span class="error-color">Command not found: ${command}. Type 'help' for a list of commands.</span>`);
+            }
+        };
+
+        const appendOutput = (html) => {
+            output.innerHTML += `<div>${html}</div>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        };
+        
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const command = input.value.trim().toLowerCase();
+                if (command) {
+                   commandHistory.unshift(command);
+                   historyIndex = -1;
+                }
+                handleCommand(command);
+                input.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    input.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = -1;
+                    input.value = '';
+                }
+            }
+        });
+        
+        // Initial load
+        window.onload = () => {
+            appendOutput(commands.banner());
+            input.focus();
+        };
+    </script>
+</body>
+</html>
